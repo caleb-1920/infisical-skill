@@ -96,8 +96,10 @@ HTTP_RESPONSE=$(curl \
     exit 1
 }
 
-# Split body and status code (last line is the HTTP code)
-HTTP_BODY=$(printf '%s' "$HTTP_RESPONSE" | head -n -1)
+# Split body and status code (last line is the HTTP code).
+# Use `sed '$d'` (delete last line) rather than GNU-only `head -n -1`,
+# which is unavailable on macOS/BSD and aborts the script under `set -e`.
+HTTP_BODY=$(printf '%s' "$HTTP_RESPONSE" | sed '$d')
 HTTP_CODE=$(printf '%s' "$HTTP_RESPONSE" | tail -n 1)
 
 # ---------- error handling ----------
